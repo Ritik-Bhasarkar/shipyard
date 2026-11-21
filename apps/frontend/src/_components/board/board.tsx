@@ -1,17 +1,19 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { deleteBoard, type Board } from "@/lib/api/boards.api";
+import type { Board } from "@/lib/api/boards.api";
 import {
 	getSections,
 	createSection,
-	type Section,
+	type Section as SectionType,
 	deleteSectionById,
 } from "@/lib/api/sections.api";
+import Section from "../section/section";
+import "./board.css";
 
 const Board = ({ board }: { board: Board }) => {
 	const [sectionTitle, setSectionTitle] = useState("");
-	const [sections, setSections] = useState<Section[]>([]);
+	const [sections, setSections] = useState<SectionType[]>([]);
 
 	useEffect(() => {
 		const loadSections = async () => {
@@ -66,34 +68,33 @@ const Board = ({ board }: { board: Board }) => {
 	};
 
 	return (
-		<div>
-			<h3>{board.boardName}</h3>
-			<span>section making screen</span>
-
+		<div className="board">
 			<div>
-				<input
-					type="text"
-					placeholder="Name section"
-					value={sectionTitle}
-					onChange={(e) => setSectionTitle(e.target.value)}
-				/>
-				<button onClick={handleCreateSection}>Add Section</button>
+				<h3>{board.boardName}</h3>
+				<span>section making screen</span>
+
+				<div>
+					<input
+						type="text"
+						placeholder="Name section"
+						value={sectionTitle}
+						onChange={(e) => setSectionTitle(e.target.value)}
+					/>
+					<button onClick={handleCreateSection}>Add Section</button>
+				</div>
 			</div>
 
-			<div>
-				<ul>
-					{sections.map((section) => (
-						<li key={section.sectionId}>
-							{section.sectionTitle}
-							<button
-								onClick={() =>
-									handleDeleteSection(section.sectionId)
-								}>
-								Delete
-							</button>
-						</li>
-					))}
-				</ul>
+			<div className="board-section">
+				{sections.map((section) => (
+					<div
+						key={section.sectionId}
+						className="section">
+						<Section
+							section={section}
+							onDelete={handleDeleteSection}
+						/>
+					</div>
+				))}
 			</div>
 		</div>
 	);

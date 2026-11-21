@@ -1,0 +1,15 @@
+.board {
+	display: flex;
+	flex-direction: column;
+	gap: 5rem;
+}
+
+.board-section {
+	display: flex;
+	justify-content: space-around;
+}
+
+.section {
+	display: flex;
+	gap: 20px;
+}
