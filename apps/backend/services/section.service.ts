@@ -31,7 +31,7 @@ export function getSections({ boardId, orgId }: GetSectionsParams) {
 	return prisma.section.findMany({
 		where: { boardId, board: { orgId } },
 		orderBy: {
-			sectionTitle: "asc",
+			sectionTitle: "desc",
 		},
 	});
 }

@@ -61,6 +61,9 @@ export function updateIssue(
 		});
 	});
 }
+
+//update issue by moving between section : to be done
+
 export function deleteIssue(issueId: string, boardId: string, orgId: string) {
 	return getIssueById(issueId, boardId, orgId).then((issue) => {
 		if (!issue) return null;
