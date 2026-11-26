@@ -1,8 +1,12 @@
 "use client";
 
 import { ROOT_URL } from "@/root.url";
-import { FormEvent, useState } from "react";
+import { type FormEvent, useState } from "react";
+import Button from "@/_components/ui/button";
+import TextInput, { TextArea } from "@/_components/ui/text-field";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import "./create-organization.css";
 
 const Organization = () => {
 	const [orgName, setOrgName] = useState("");
@@ -56,46 +60,90 @@ const Organization = () => {
 	};
 
 	return (
-		<form onSubmit={handleSubmit}>
-			<div className="organization">
-				<div className="organization--section">
-					<label htmlFor="organization">Name your organization</label>
+		<main className="organization-page">
+			<Link
+				className="organization-page__brand"
+				href="/"
+				aria-label="Shipyard home">
+				<span className="organization-page__brand-mark" aria-hidden="true">
+					S
+				</span>
+				<span>shipyard</span>
+			</Link>
 
-					<input
-						id="organization"
-						type="text"
-						value={orgName}
-						onChange={(event) => setOrgName(event.target.value)}
-						required
-						disabled={isSubmitting}
-					/>
+			<section className="organization-card" aria-labelledby="organization-title">
+				<div className="organization-card__intro">
+					<span className="organization-card__eyebrow">YOUR WORKSPACE</span>
+					<h1 className="organization-card__title" id="organization-title">
+						Create your organization
+					</h1>
+					<p className="organization-card__description">
+						Bring your team and projects together in one shared space.
+					</p>
 				</div>
 
-				<div className="organization--section">
-					<label htmlFor="description">
-						Organization Description
-					</label>
+				<form className="organization-form" onSubmit={handleSubmit}>
+					<div className="organization-form__field">
+						<label
+							className="organization-form__label"
+							htmlFor="organization">
+							Organization name
+						</label>
 
-					<textarea
-						id="description"
-						value={orgDescription}
-						onChange={(event) =>
-							setOrgDescription(event.target.value)
-						}
-						disabled={isSubmitting}
-					/>
-				</div>
+						<TextInput
+							id="organization"
+							placeholder="e.g. Acme Studio"
+							value={orgName}
+							onChange={(event) => setOrgName(event.target.value)}
+							required
+							disabled={isSubmitting}
+						/>
+					</div>
 
-				{error && <p role="alert">{error}</p>}
-				{successMessage && <p role="status">{successMessage}</p>}
+					<div className="organization-form__field">
+						<label
+							className="organization-form__label"
+							htmlFor="description">
+							Description <span className="organization-form__optional">Optional</span>
+						</label>
 
-				<button
-					type="submit"
-					disabled={isSubmitting}>
-					{isSubmitting ? "Creating..." : "Create organization"}
-				</button>
-			</div>
-		</form>
+						<TextArea
+							id="description"
+							placeholder="What does your team work on?"
+							value={orgDescription}
+							onChange={(event) =>
+								setOrgDescription(event.target.value)
+							}
+							disabled={isSubmitting}
+						/>
+					</div>
+
+					{error && (
+						<p
+							className="organization-form__message organization-form__message--error"
+							role="alert">
+							{error}
+						</p>
+					)}
+					{successMessage && (
+						<p className="organization-form__message" role="status">
+							{successMessage}
+						</p>
+					)}
+
+					<Button
+						className="organization-form__submit"
+						type="submit"
+						disabled={isSubmitting}>
+						{isSubmitting ? "Creating..." : "Create organization"}
+						<span aria-hidden="true">→</span>
+					</Button>
+				</form>
+			</section>
+			<p className="organization-page__footer">
+				A great place to get work done together.
+			</p>
+		</main>
 	);
 };
 

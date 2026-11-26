@@ -1,0 +1,76 @@
+.ui-button {
+	align-items: center;
+	border: 0;
+	border-radius: 9999px;
+	cursor: pointer;
+	display: inline-flex;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 500;
+	gap: 12px;
+	justify-content: center;
+	min-height: 44px;
+	padding: 12px 24px;
+	transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.ui-button--primary {
+	background: #050038;
+	color: #fff;
+}
+
+.ui-button--primary:hover:not(:disabled) {
+	background: #292653;
+}
+
+.ui-button--secondary {
+	background: transparent;
+	border: 1px solid #c9c8d0;
+	color: #050038;
+}
+
+.ui-button--ghost {
+	background: transparent;
+	color: #050038;
+	padding: 8px 12px;
+}
+
+.ui-button:disabled {
+	background: #e4e3e8;
+	color: #888691;
+	cursor: not-allowed;
+}
+
+.ui-text-field {
+	background: #fff;
+	border: 1px solid #c9c8d0;
+	border-radius: 8px;
+	box-sizing: border-box;
+	color: #050038;
+	font: inherit;
+	font-size: 15px;
+	min-height: 48px;
+	outline: none;
+	padding: 12px 14px;
+	transition: border-color 160ms ease, box-shadow 160ms ease;
+	width: 100%;
+}
+
+.ui-text-field::placeholder {
+	color: #92919c;
+}
+
+.ui-text-field:focus {
+	border-color: #4262ff;
+	box-shadow: 0 0 0 3px rgb(66 98 255 / 14%);
+}
+
+.ui-text-field:disabled {
+	background: #f4f4f6;
+	color: #888691;
+}
+
+.ui-text-field--textarea {
+	min-height: 112px;
+	resize: vertical;
+}

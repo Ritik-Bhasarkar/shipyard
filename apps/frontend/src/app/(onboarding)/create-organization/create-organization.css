@@ -1,0 +1,135 @@
+.organization-page {
+	align-items: center;
+	background: #f7f7f8;
+	box-sizing: border-box;
+	color: #050038;
+	display: flex;
+	flex-direction: column;
+	font-family: "Roobert PRO", "Noto Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+	justify-content: center;
+	min-height: 100vh;
+	padding: 36px 24px;
+	position: relative;
+}
+
+.organization-page__brand {
+	align-items: center;
+	color: inherit;
+	display: flex;
+	font-size: 19px;
+	font-weight: 600;
+	gap: 9px;
+	left: 40px;
+	position: absolute;
+	text-decoration: none;
+	top: 32px;
+}
+
+.organization-page__brand-mark {
+	align-items: center;
+	background: #ffe66b;
+	border-radius: 7px;
+	display: inline-flex;
+	font-size: 16px;
+	height: 30px;
+	justify-content: center;
+	width: 30px;
+}
+
+.organization-card {
+	background: #fff;
+	border: 1px solid #eeedf1;
+	border-radius: 20px;
+	box-sizing: border-box;
+	max-width: 500px;
+	padding: 44px;
+	width: 100%;
+}
+
+.organization-card__intro {
+	margin-bottom: 32px;
+}
+
+.organization-card__eyebrow {
+	color: #62616e;
+	display: block;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.7px;
+	margin-bottom: 12px;
+}
+
+.organization-card__title {
+	font-size: clamp(28px, 6vw, 36px);
+	font-weight: 500;
+	letter-spacing: -0.5px;
+	line-height: 1.2;
+	margin: 0;
+}
+
+.organization-card__description {
+	color: #62616e;
+	font-size: 15px;
+	line-height: 1.5;
+	margin: 12px 0 0;
+}
+
+.organization-form {
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+}
+
+.organization-form__field {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.organization-form__label {
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.organization-form__optional {
+	color: #777681;
+	font-size: 12px;
+	font-weight: 400;
+	margin-left: 4px;
+}
+
+.organization-form__submit {
+	align-self: flex-start;
+	margin-top: 4px;
+}
+
+.organization-form__message {
+	font-size: 13px;
+	margin: -8px 0 0;
+}
+
+.organization-form__message--error {
+	color: #b42318;
+}
+
+.organization-page__footer {
+	color: #777681;
+	font-size: 13px;
+	margin: 24px 0 0;
+}
+
+@media (max-width: 600px) {
+	.organization-page {
+		justify-content: flex-start;
+		padding: 96px 16px 32px;
+	}
+
+	.organization-page__brand {
+		left: 20px;
+		top: 24px;
+	}
+
+	.organization-card {
+		padding: 30px 24px;
+	}
+}

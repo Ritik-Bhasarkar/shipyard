@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "@/_components/ui/ui.css";
 
 export const metadata: Metadata = {
 	title: "Create Next App",
