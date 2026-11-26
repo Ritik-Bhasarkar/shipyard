@@ -34,9 +34,8 @@ model Membership{
   userId String
   orgId String
   memberType String
-
-  user User @relation(fields: [userId], references: [userId])
-  organization Organization @relation(fields: [orgId], references: [orgId])
+  user User @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  organization Organization @relation(fields: [orgId], references: [orgId], onDelete: Cascade)
 
   @@id([userId, orgId])
 }
@@ -45,8 +44,7 @@ model Board{
   boardId String @id @default(uuid())
   boardName String
   orgId String
-  
-  organization Organization @relation(fields: [orgId], references: [orgId])
+  organization Organization @relation(fields: [orgId], references: [orgId], onDelete: Cascade)
   sections Section[]
   issues Issue[]
 }
