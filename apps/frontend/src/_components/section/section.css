@@ -1,0 +1,48 @@
+.board-section-card {
+	align-self: stretch;
+	background: #fff;
+	border: 1px solid #eeedf1;
+	border-radius: 16px;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	padding: 14px;
+	width: 100%;
+}
+
+.board-section-card__header {
+	align-items: center;
+	border-bottom: 1px solid #eeedf1;
+	display: flex;
+	gap: 10px;
+	justify-content: space-between;
+	min-width: 0;
+	padding: 0 0 12px;
+}
+
+.board-section-card__title {
+	font-size: 16px;
+	font-weight: 500;
+	line-height: 1.4;
+	margin: 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.board-section-card__delete {
+	color: #777681;
+	flex: 0 0 auto;
+	font-size: 12px;
+	padding: 6px 10px;
+}
+
+.board-section-card__delete:hover {
+	color: #b42318;
+}
+
+.board-section-card__content {
+	box-sizing: border-box;
+	flex: 1 1 auto;
+	width: 100%;
+}

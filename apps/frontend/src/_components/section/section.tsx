@@ -1,5 +1,7 @@
 import React from "react";
 import type { Section } from "@/lib/api/sections.api";
+import Button from "@/_components/ui/button";
+import "./section.css";
 
 interface SectionProps {
 	section: Section;
@@ -8,22 +10,22 @@ interface SectionProps {
 
 const Section = ({ section, onDelete }: SectionProps) => {
 	return (
-		<div
-			style={{
-				border: "1px solid red",
-				display: "flex",
-				alignItems: "center",
-				flexDirection: "column",
-			}}>
-			<div>
-				<span>{section.sectionTitle}</span>
-				<button onClick={() => onDelete(section.sectionId)}>
+		<article className="board-section-card">
+			<header className="board-section-card__header">
+				<h2 className="board-section-card__title">
+					{section.sectionTitle}
+				</h2>
+				<Button
+					className="board-section-card__delete"
+					variant="ghost"
+					type="button"
+					aria-label={`Delete ${section.sectionTitle}`}
+					onClick={() => onDelete(section.sectionId)}>
 					Delete
-				</button>
-			</div>
-
-			<div style={{ minWidth: "200px", minHeight: "300px" }}></div>
-		</div>
+				</Button>
+			</header>
+			<div className="board-section-card__content" />
+		</article>
 	);
 };
 

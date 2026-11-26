@@ -8,6 +8,8 @@ import {
 	type Section as SectionType,
 	deleteSectionById,
 } from "@/lib/api/sections.api";
+import Button from "@/_components/ui/button";
+import TextInput from "@/_components/ui/text-field";
 import Section from "../section/section";
 import "./board.css";
 
@@ -68,35 +70,50 @@ const Board = ({ board }: { board: Board }) => {
 	};
 
 	return (
-		<div className="board">
-			<div>
-				<h3>{board.boardName}</h3>
-				<span>section making screen</span>
-
-				<div>
-					<input
-						type="text"
-						placeholder="Name section"
-						value={sectionTitle}
-						onChange={(e) => setSectionTitle(e.target.value)}
-					/>
-					<button onClick={handleCreateSection}>Add Section</button>
+		<main className="board">
+			<header className="board__header">
+				<div className="board__heading">
+					<span className="board__eyebrow">PROJECT BOARD</span>
+					<h1 className="board__title">{board.boardName}</h1>
+					<p className="board__description">
+						Organize work into sections and keep progress moving.
+					</p>
 				</div>
-			</div>
+				<div className="board__section-form">
+					<TextInput
+						aria-label="New section name"
+						placeholder="Name your section"
+						value={sectionTitle}
+						onChange={(event) => setSectionTitle(event.target.value)}
+					/>
+					<Button type="button" onClick={handleCreateSection}>
+						<span aria-hidden="true">＋</span> Add section
+					</Button>
+				</div>
+			</header>
 
-			<div className="board-section">
-				{sections.map((section) => (
-					<div
-						key={section.sectionId}
-						className="section">
+			<section className="board__sections" aria-label="Board sections">
+				{sections.length > 0 ? (
+					sections.map((section) => (
 						<Section
+							key={section.sectionId}
 							section={section}
 							onDelete={handleDeleteSection}
 						/>
+					))
+				) : (
+					<div className="board__empty-state">
+						<span className="board__empty-icon" aria-hidden="true">
+							▧
+						</span>
+						<h2 className="board__empty-title">Add your first section</h2>
+						<p className="board__empty-description">
+							Create sections to group tasks and shape your workflow.
+						</p>
 					</div>
-				))}
-			</div>
-		</div>
+				)}
+			</section>
+		</main>
 	);
 };
 
