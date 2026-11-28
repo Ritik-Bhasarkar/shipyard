@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import type { Board } from "@/lib/api/boards.api";
+import { updateBoard, type Board } from "@/lib/api/boards.api";
 import {
 	getSections,
 	createSection,
@@ -69,6 +69,17 @@ const Board = ({ board }: { board: Board }) => {
 		}
 	};
 
+	const handleBoardRename = async (board: Board, name: string) => {
+		const updatedBoardName: string = name.trim();
+		try {
+			await updateBoard({
+				orgId: board.orgId,
+				boardId: board.boardId,
+				boardName: updatedBoardName,
+			});
+		} catch {}
+	};
+
 	return (
 		<main className="board">
 			<header className="board__header">
@@ -84,15 +95,21 @@ const Board = ({ board }: { board: Board }) => {
 						aria-label="New section name"
 						placeholder="Name your section"
 						value={sectionTitle}
-						onChange={(event) => setSectionTitle(event.target.value)}
+						onChange={(event) =>
+							setSectionTitle(event.target.value)
+						}
 					/>
-					<Button type="button" onClick={handleCreateSection}>
+					<Button
+						type="button"
+						onClick={handleCreateSection}>
 						<span aria-hidden="true">＋</span> Add section
 					</Button>
 				</div>
 			</header>
 
-			<section className="board__sections" aria-label="Board sections">
+			<section
+				className="board__sections"
+				aria-label="Board sections">
 				{sections.length > 0 ? (
 					sections.map((section) => (
 						<Section
@@ -103,12 +120,17 @@ const Board = ({ board }: { board: Board }) => {
 					))
 				) : (
 					<div className="board__empty-state">
-						<span className="board__empty-icon" aria-hidden="true">
+						<span
+							className="board__empty-icon"
+							aria-hidden="true">
 							▧
 						</span>
-						<h2 className="board__empty-title">Add your first section</h2>
+						<h2 className="board__empty-title">
+							Add your first section
+						</h2>
 						<p className="board__empty-description">
-							Create sections to group tasks and shape your workflow.
+							Create sections to group tasks and shape your
+							workflow.
 						</p>
 					</div>
 				)}

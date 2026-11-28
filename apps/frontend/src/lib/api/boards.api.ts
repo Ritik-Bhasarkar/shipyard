@@ -61,3 +61,30 @@ export async function deleteBoard({
 		throw new Error("Failed to delete Board");
 	}
 }
+
+export async function updateBoard({
+	boardName,
+	boardId,
+	orgId,
+}: {
+	boardName: string;
+	boardId: string;
+	orgId: string;
+}): Promise<Board[]> {
+	const response = await fetch(
+		`${ROOT_URL}/organizations/${orgId}/boards/${boardId}`,
+		{
+			method: "PUT",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({ boardName }),
+		},
+	);
+
+	if (!response.ok) {
+		throw new Error("Failed to update Board");
+	}
+
+	return response.json();
+}
