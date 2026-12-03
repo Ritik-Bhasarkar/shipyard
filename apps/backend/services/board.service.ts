@@ -42,10 +42,12 @@ export async function getBoardById({ boardId }: GetBoardbyIdParams) {
 export async function updateBoardById({
 	boardId,
 	boardName,
+	orgId,
 }: UpdateBoardParams) {
 	return await prisma.board.update({
 		where: {
 			boardId,
+			orgId,
 		},
 
 		data: {

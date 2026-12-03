@@ -1,159 +1,186 @@
-# Turborepo starter
+# Shipyard — Project Management Platform
 
-This Turborepo starter is maintained by the Turborepo core team.
+Shipyard is a full-stack project management application inspired by tools like Trello. It helps teams organize their work through organizations, boards, sections, and issues, providing a structured way to manage projects and track progress.
 
-## Using this example
+Built as a **Bun and Turborepo monorepo**, Shipyard uses Next.js for the frontend, Express.js for the REST API, and PostgreSQL with Prisma ORM for data persistence.
 
-Run the following command:
+## Features
 
-```sh
-npx create-turbo@latest
+- **Organization Management:** Create, retrieve, list, and delete organizations.
+- **Board Management:** Create and manage project boards within organizations.
+- **Workflow Sections:** Organize boards into customizable sections to represent different stages of work.
+- **Issue Management:** Create and manage issues within boards and sections.
+- **Issue Discussions:** Add descriptions and comments to issues.
+- **Shared Validation:** Reuse Zod schemas across the frontend and backend for consistent request validation.
+- **Centralized Client State:** Use Zustand for managing shared application state.
+
+## Tech Stack
+
+| Category         | Technologies                    |
+| ---------------- | ------------------------------- |
+| Frontend         | Next.js, React, TypeScript      |
+| Backend          | Node.js, Express.js, TypeScript |
+| Database         | PostgreSQL, Prisma ORM          |
+| State Management | Zustand                         |
+| Validation       | Zod                             |
+| Monorepo         | Bun, Turborepo                  |
+| Code Quality     | ESLint, Prettier                |
+
+## Architecture
+
+Shipyard follows a modular monorepo architecture, separating the frontend, backend, and shared packages.
+
+```text
+shipyard/
+├── apps/
+│   ├── frontend/       # Next.js application
+│   ├── backend/        # Express REST API
+│   └── websocket/      # Placeholder for future real-time features
+│
+├── packages/
+│   ├── db/             # Prisma schema and database client
+│   ├── validation/     # Shared Zod schemas
+│   ├── ui/             # Shared React components
+│   ├── eslint-config/  # Shared ESLint configuration
+│   └── typescript-config/
+│                       # Shared TypeScript configuration
+│
+├── package.json
+└── turbo.json
 ```
 
-## What's inside?
+### Backend Architecture
 
-This Turborepo includes the following packages/apps:
+The Express API follows a layered architecture to separate HTTP handling, business logic, and database operations.
 
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```text
+Client Request
+      |
+    Routes
+      |
+  Middleware
+      |
+  Controllers
+      |
+   Services
+      |
+ Prisma ORM
+      |
+  PostgreSQL
 ```
 
-Without global `turbo`, use your package manager:
+- **Routes:** Define API endpoints and HTTP methods.
+- **Middleware:** Handle request validation and shared request processing.
+- **Controllers:** Handle HTTP requests and responses.
+- **Services:** Contain business logic and database operations.
+- **Prisma:** Provides type-safe database access.
 
-```sh
-cd my-turborepo
-npx turbo build
-bun dlx turbo build
-bun exec turbo build
+## Project Structure
+
+| Path                         | Purpose                                        |
+| ---------------------------- | ---------------------------------------------- |
+| `apps/frontend`              | Next.js application (port 3000)                |
+| `apps/backend`               | Express REST API (port 3001)                   |
+| `apps/websocket`             | Placeholder for future real-time functionality |
+| `packages/db`                | Prisma schema, migrations, and database client |
+| `packages/validation`        | Shared Zod request schemas                     |
+| `packages/ui`                | Shared React UI components                     |
+| `packages/eslint-config`     | Shared ESLint configurations                   |
+| `packages/typescript-config` | Shared TypeScript configurations               |
+
+## API Overview
+
+The REST API exposes the following resources:
+
+| Resource      | Endpoint                                                         |
+| ------------- | ---------------------------------------------------------------- |
+| Organizations | `/organization`                                                  |
+| Boards        | `/organizations/:orgId/boards`                                   |
+| Sections      | `/organizations/:orgId/boards/:boardId/sections`                 |
+| Issues        | `/organizations/:orgId/boards/:boardId/issues`                   |
+| Comments      | `/organizations/:orgId/boards/:boardId/issues/:issueId/comments` |
+
+Request bodies and route parameters are validated using shared Zod schemas from `packages/validation`.
+
+## Getting Started
+
+### Prerequisites
+
+- [Bun](https://bun.sh/) 1.4.0
+- Node.js 18 or newer
+- PostgreSQL database
+
+### 1. Clone the repository
+
+```bash
+git clone <YOUR_REPOSITORY_URL>
+cd shipyard
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+### 2. Install dependencies
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=docs
+```bash
+bun install
 ```
 
-Without global `turbo`:
+### 3. Configure the database
 
-```sh
-npx turbo build --filter=docs
-bun exec turbo build --filter=docs
-bun exec turbo build --filter=docs
+Create `packages/db/.env` and configure your PostgreSQL connection:
+
+```dotenv
+DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/shipyard?schema=public"
 ```
 
-### Develop
+### 4. Generate Prisma Client and run migrations
 
-To develop all apps and packages, run the following command:
+From the repository root:
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+```bash
+bunx prisma generate --config packages/db/prisma.config.ts
 
-```sh
-cd my-turborepo
-turbo dev
+bunx prisma migrate dev --config packages/db/prisma.config.ts
 ```
 
-Without global `turbo`, use your package manager:
+### 5. Start the development servers
 
-```sh
-cd my-turborepo
-npx turbo dev
-bun exec turbo dev
-bun exec turbo dev
+```bash
+bun run dev
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+The frontend and backend are available at:
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+- Frontend: http://localhost:3000
+- Backend: http://localhost:3001
 
-```sh
-turbo dev --filter=web
+The frontend API base URL is currently configured in `apps/frontend/src/root.url.ts`.
+
+## Useful Commands
+
+Run these commands from the repository root:
+
+| Command               | Description                               |
+| --------------------- | ----------------------------------------- |
+| `bun install`         | Install dependencies                      |
+| `bun run dev`         | Start development tasks across workspaces |
+| `bun run build`       | Build configured workspaces               |
+| `bun run lint`        | Run lint tasks                            |
+| `bun run check-types` | Run TypeScript checks                     |
+| `bun run format`      | Format TypeScript and Markdown files      |
+| `bun test`            | Run Bun tests                             |
+
+Run individual workspace tasks:
+
+```bash
+bun exec turbo run dev --filter=frontend
+bun exec turbo run build --filter=backend
 ```
 
-Without global `turbo`:
+## Development Roadmap
 
-```sh
-npx turbo dev --filter=web
-bun exec turbo dev --filter=web
-bun exec turbo dev --filter=web
-```
+- [ ] Real-time updates using WebSockets
+- [ ] Improved issue collaboration and workflow management
+- [ ] Additional project organization and productivity features
 
-### Remote Caching
+---
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-bun exec turbo login
-bun exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-bun exec turbo link
-bun exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+**Shipyard is an ongoing project focused on building a scalable, modular project management application while exploring full-stack development, API design, database modeling, and modern frontend state management.**

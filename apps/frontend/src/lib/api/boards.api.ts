@@ -70,11 +70,11 @@ export async function updateBoard({
 	boardName: string;
 	boardId: string;
 	orgId: string;
-}): Promise<Board[]> {
+}): Promise<Board> {
 	const response = await fetch(
 		`${ROOT_URL}/organizations/${orgId}/boards/${boardId}`,
 		{
-			method: "PUT",
+			method: "PATCH",
 			headers: {
 				"Content-Type": "application/json",
 			},

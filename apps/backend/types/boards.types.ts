@@ -11,6 +11,8 @@ export interface GetBoardsParams extends Pick<Boards, "orgId"> {}
 export interface GetBoardbyIdParams extends Pick<Boards, "boardId"> {}
 
 export interface UpdateBoardParams
-	extends Pick<Boards, "boardId">, Partial<Pick<Boards, "boardName">> {}
-	
+	extends
+		Pick<Boards, "boardId" | "orgId">,
+		Partial<Pick<Boards, "boardName">> {}
+
 export interface DeleteBoardParams extends Pick<Boards, "boardId"> {}

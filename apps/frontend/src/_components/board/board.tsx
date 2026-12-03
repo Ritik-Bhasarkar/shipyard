@@ -16,6 +16,7 @@ import "./board.css";
 const Board = ({ board }: { board: Board }) => {
 	const [sectionTitle, setSectionTitle] = useState("");
 	const [sections, setSections] = useState<SectionType[]>([]);
+	const [updatedBoardName, setUpdatedBoardName] = useState<string>("");
 
 	useEffect(() => {
 		const loadSections = async () => {
@@ -33,6 +34,13 @@ const Board = ({ board }: { board: Board }) => {
 
 		loadSections();
 	}, [board.boardId, board.orgId]);
+
+	useEffect(() => {
+		const UpdateBoard = () => {
+			setUpdatedBoardName(board.boardName);
+		};
+		UpdateBoard();
+	}, [board.boardName]);
 
 	const handleCreateSection = async () => {
 		const trimmedName = sectionTitle.trim();
@@ -69,15 +77,17 @@ const Board = ({ board }: { board: Board }) => {
 		}
 	};
 
-	const handleBoardRename = async (board: Board, name: string) => {
-		const updatedBoardName: string = name.trim();
+	const handleBoardRename = async () => {
+		const trimmedName = updatedBoardName.trim();
 		try {
 			await updateBoard({
 				orgId: board.orgId,
 				boardId: board.boardId,
-				boardName: updatedBoardName,
+				boardName: trimmedName,
 			});
-		} catch {}
+		} catch (error) {
+			console.log("Couldn't update the board name", error);
+		}
 	};
 
 	return (
@@ -86,6 +96,18 @@ const Board = ({ board }: { board: Board }) => {
 				<div className="board__heading">
 					<span className="board__eyebrow">PROJECT BOARD</span>
 					<h1 className="board__title">{board.boardName}</h1>
+					<input
+						className="board__title__input"
+						type="text"
+						value={updatedBoardName}
+						onBlur={handleBoardRename}
+						onKeyDown={(e) => {
+							if (e.key === "Enter") {
+								e.currentTarget.blur();
+							}
+						}}
+						onChange={(e) => setUpdatedBoardName(e.target.value)}
+					/>
 					<p className="board__description">
 						Organize work into sections and keep progress moving.
 					</p>
