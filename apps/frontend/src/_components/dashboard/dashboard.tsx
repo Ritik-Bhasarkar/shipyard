@@ -6,11 +6,11 @@ import {
 	fetchBoards,
 	type Board,
 } from "@/lib/api/boards.api";
-import { ROOT_URL } from "@/root.url";
 import Button from "@/_components/ui/button";
 import TextInput from "@/_components/ui/text-field";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useBoardStore } from "@/store/board.store";
 import "./dashboard.css";
 
 export interface Organization {
@@ -25,7 +25,11 @@ export interface DashboardProps {
 }
 
 const Dashboard = ({ organization }: DashboardProps) => {
-	const [boards, setBoards] = useState<Board[]>([]);
+	const boards = useBoardStore((state) => state.boards);
+	const setBoards = useBoardStore((state) => state.setBoards);
+	const addBoards = useBoardStore((state) => state.addBoards);
+	const removeBoards = useBoardStore((state) => state.removeBoard);
+	const setSelectedBoard = useBoardStore((state) => state.setSelectedBoard);
 	const [boardName, setBoardName] = useState("");
 	const router = useRouter();
 
@@ -39,7 +43,7 @@ const Dashboard = ({ organization }: DashboardProps) => {
 			}
 		};
 		loadFetch();
-	}, [organization.orgId]);
+	}, [organization.orgId, setBoards]);
 
 	const handleCreateBoard = async () => {
 		const trimmedName = boardName.trim();
@@ -53,8 +57,7 @@ const Dashboard = ({ organization }: DashboardProps) => {
 			});
 
 			setBoardName("");
-
-			setBoards((prev) => [...prev, newBoards]);
+			addBoards(newBoards);
 		} catch (error) {
 			console.error("Couldn't create board", error);
 		}
@@ -64,33 +67,9 @@ const Dashboard = ({ organization }: DashboardProps) => {
 		try {
 			await deleteBoard({ orgId: organization.orgId, boardId });
 
-			setBoards(await fetchBoards({ orgId: organization.orgId }));
+			removeBoards(boardId);
 		} catch (error) {
 			console.error("Couldn't delete board", error);
-		}
-	};
-
-	const RenameBoard = async (boardId: string, boardName: string) => {
-		try {
-			const response = await fetch(
-				`${ROOT_URL}/organizations/${organization.orgId}/boards/${boardId}`,
-				{
-					method: "PATCH",
-					headers: {
-						"Content-Type": "application/json",
-					},
-					body: JSON.stringify({
-						boardName: boardName,
-					}),
-				},
-			);
-			if (!response.ok) {
-				throw new Error("Failed to rename Board");
-			}
-
-			setBoards(await fetchBoards({ orgId: organization.orgId }));
-		} catch (error) {
-			console.error("Failed to rename Board", error);
 		}
 	};
 
@@ -108,10 +87,14 @@ const Dashboard = ({ organization }: DashboardProps) => {
 				</div>
 			</header>
 
-			<section className="dashboard__boards" aria-labelledby="boards-title">
+			<section
+				className="dashboard__boards"
+				aria-labelledby="boards-title">
 				<div className="dashboard__section-header">
 					<div>
-						<h2 className="dashboard__section-title" id="boards-title">
+						<h2
+							className="dashboard__section-title"
+							id="boards-title">
 							Your boards
 						</h2>
 						<p className="dashboard__section-description">
@@ -119,7 +102,8 @@ const Dashboard = ({ organization }: DashboardProps) => {
 						</p>
 					</div>
 					<span className="dashboard__board-count">
-						{boards.length} {boards.length === 1 ? "board" : "boards"}
+						{boards.length}{" "}
+						{boards.length === 1 ? "board" : "boards"}
 					</span>
 				</div>
 
@@ -131,7 +115,9 @@ const Dashboard = ({ organization }: DashboardProps) => {
 						onChange={(event) => setBoardName(event.target.value)}
 						placeholder="Give your board a name"
 					/>
-					<Button type="button" onClick={handleCreateBoard}>
+					<Button
+						type="button"
+						onClick={handleCreateBoard}>
 						<span aria-hidden="true">＋</span> Create board
 					</Button>
 				</div>
@@ -147,18 +133,23 @@ const Dashboard = ({ organization }: DashboardProps) => {
 									variant="ghost"
 									type="button"
 									aria-label={`Open ${board.boardName}`}
-									onClick={() =>
+									onClick={() => {
+										setSelectedBoard(board.boardId);
 										router.push(
 											`/o/${organization.orgId}/b/${board.boardId}`,
-										)
-									}>
-									<span className="dashboard__board-icon" aria-hidden="true">
+										);
+									}}>
+									<span
+										className="dashboard__board-icon"
+										aria-hidden="true">
 										▦
 									</span>
 									<span className="dashboard__board-name">
 										{board.boardName}
 									</span>
-									<span className="dashboard__board-arrow" aria-hidden="true">
+									<span
+										className="dashboard__board-arrow"
+										aria-hidden="true">
 										↗
 									</span>
 								</Button>
@@ -167,7 +158,9 @@ const Dashboard = ({ organization }: DashboardProps) => {
 									variant="ghost"
 									type="button"
 									aria-label={`Delete ${board.boardName}`}
-									onClick={() => handleDeleteBoard(board.boardId)}>
+									onClick={() =>
+										handleDeleteBoard(board.boardId)
+									}>
 									Delete
 								</Button>
 							</article>
@@ -175,12 +168,17 @@ const Dashboard = ({ organization }: DashboardProps) => {
 					</div>
 				) : (
 					<div className="dashboard__empty-state">
-						<span className="dashboard__empty-icon" aria-hidden="true">
+						<span
+							className="dashboard__empty-icon"
+							aria-hidden="true">
 							▧
 						</span>
-						<h3 className="dashboard__empty-title">Start with a board</h3>
+						<h3 className="dashboard__empty-title">
+							Start with a board
+						</h3>
 						<p className="dashboard__empty-description">
-							Create your first board to organize ideas, tasks, and projects.
+							Create your first board to organize ideas, tasks,
+							and projects.
 						</p>
 					</div>
 				)}

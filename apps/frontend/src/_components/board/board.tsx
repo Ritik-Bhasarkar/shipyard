@@ -12,10 +12,20 @@ import Button from "@/_components/ui/button";
 import TextInput from "@/_components/ui/text-field";
 import Section from "../section/section";
 import "./board.css";
+import { useBoardStore } from "@/store/board.store";
 
 const Board = ({ board }: { board: Board }) => {
 	const [sectionTitle, setSectionTitle] = useState("");
 	const [sections, setSections] = useState<SectionType[]>([]);
+
+	const updateBoardInStore = useBoardStore((state) => state.updateBoard);
+
+	const selectedBoard: Board = useBoardStore(
+		(state) =>
+			state.boards.find((item) => item.boardId === board.boardId) ??
+			board,
+	);
+
 	const [updatedBoardName, setUpdatedBoardName] = useState<string>("");
 
 	useEffect(() => {
@@ -85,6 +95,10 @@ const Board = ({ board }: { board: Board }) => {
 				boardId: board.boardId,
 				boardName: trimmedName,
 			});
+			updateBoardInStore({
+				boardId: board.boardId,
+				boardName: trimmedName,
+			});
 		} catch (error) {
 			console.log("Couldn't update the board name", error);
 		}
@@ -95,7 +109,7 @@ const Board = ({ board }: { board: Board }) => {
 			<header className="board__header">
 				<div className="board__heading">
 					<span className="board__eyebrow">PROJECT BOARD</span>
-					<h1 className="board__title">{board.boardName}</h1>
+					<h1 className="board__title">{selectedBoard.boardName}</h1>
 					<input
 						className="board__title__input"
 						type="text"
