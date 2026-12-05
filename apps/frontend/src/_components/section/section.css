@@ -21,6 +21,10 @@
 	padding: 0 0 12px;
 }
 
+.board-section-card__heading {
+	min-width: 0;
+}
+
 .board-section-card__title {
 	font-size: 16px;
 	font-weight: 500;
@@ -28,6 +32,17 @@
 	margin: 0;
 	min-width: 0;
 	overflow-wrap: anywhere;
+}
+
+.board-section-card__count {
+	background: #f4f4f6;
+	border-radius: 9999px;
+	color: #62616e;
+	display: inline-flex;
+	font-size: 12px;
+	line-height: 1.4;
+	margin-top: 5px;
+	padding: 3px 8px;
 }
 
 .board-section-card__delete {
@@ -44,5 +59,194 @@
 .board-section-card__content {
 	box-sizing: border-box;
 	flex: 1 1 auto;
+	min-height: 72px;
+	padding: 12px 0;
 	width: 100%;
+}
+
+.board-section-card__issues {
+	display: grid;
+	gap: 8px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.board-section-card__issue {
+	align-items: center;
+	background: #fafafd;
+	border: 1px solid transparent;
+	border-radius: 12px;
+	box-sizing: border-box;
+	display: flex;
+	gap: 8px;
+	justify-content: space-between;
+	min-width: 0;
+	padding: 11px 9px 11px 12px;
+	transition: background-color 160ms ease, border-color 160ms ease,
+		box-shadow 160ms ease;
+}
+
+.board-section-card__issue:hover {
+	background: #fff;
+	border-color: #e4e3e8;
+	box-shadow: 0 3px 10px rgb(5 0 56 / 6%);
+}
+
+.board-section-card__issue-mark {
+	background: #4262ff;
+	border-radius: 9999px;
+	flex: 0 0 6px;
+	height: 6px;
+	margin-right: 2px;
+}
+
+.board-section-card__issue-copy {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.board-section-card__issue-title {
+	color: #050038;
+	display: block;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.4;
+}
+
+.board-section-card__issue-description {
+	color: #777681;
+	font-size: 12px;
+	line-height: 1.45;
+	margin: 4px 0 0;
+}
+
+.board-section-card__issue-actions {
+	align-items: center;
+	display: flex;
+	flex: 0 0 auto;
+	gap: 2px;
+}
+
+.board-section-card__issue-actions .ui-button {
+	font-size: 12px;
+	min-height: 32px;
+	padding: 6px 8px;
+}
+
+.board-section-card__issue-action {
+	border-radius: 7px;
+	color: #62616e;
+}
+
+.board-section-card__issue-action:hover {
+	background: #f0eff4;
+	color: #050038;
+}
+
+.board-section-card__issue-delete {
+	color: #777681;
+}
+
+.board-section-card__issue-delete:hover {
+	color: #b42318;
+}
+
+.board-section-card__edit-form {
+	align-items: center;
+	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	gap: 8px;
+	min-width: 0;
+	width: 100%;
+}
+
+.board-section-card__edit-form .ui-text-field {
+	flex: 1 1 140px;
+	min-height: 40px;
+	padding: 9px 11px;
+}
+
+.board-section-card__empty {
+	align-items: center;
+	background: #fafafd;
+	border: 1px dashed #d8d7de;
+	border-radius: 10px;
+	color: #777681;
+	display: flex;
+	font-size: 13px;
+	justify-content: center;
+	line-height: 1.45;
+	margin: 0;
+	min-height: 64px;
+	padding: 10px;
+	text-align: center;
+}
+
+.board-section-card__create-form {
+	align-items: stretch;
+	background: #fff;
+	border: 1px solid #d8d7de;
+	border-radius: 11px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-bottom: 12px;
+	padding: 10px;
+	box-shadow: 0 3px 10px rgb(5 0 56 / 6%);
+}
+
+.board-section-card__create-form .ui-text-field {
+	min-height: 64px;
+	padding: 12px;
+}
+
+.board-section-card__create-actions {
+	align-items: center;
+	display: flex;
+	gap: 8px;
+}
+
+.board-section-card__add {
+	font-size: 13px;
+	min-height: 38px;
+	padding: 9px 14px;
+}
+
+.board-section-card__cancel-add {
+	color: #62616e;
+	font-size: 13px;
+	min-height: 38px;
+	padding: 8px 10px;
+}
+
+.board-section-card__add-trigger {
+	border-radius: 9px;
+	color: #62616e;
+	justify-content: flex-start;
+	margin-top: 12px;
+	min-height: 42px;
+	padding: 10px 12px;
+	text-align: left;
+	width: 100%;
+}
+
+.board-section-card__add-trigger:hover {
+	background: #f4f4f6;
+	border-color: #b9b8c2;
+	color: #050038;
+}
+
+.board-section-card__error {
+	color: #b42318;
+	font-size: 12px;
+	line-height: 1.4;
+	margin: 8px 0 0;
+}
+
+@media (max-width: 420px) {
+	.board-section-card__add {
+		align-self: flex-start;
+	}
 }

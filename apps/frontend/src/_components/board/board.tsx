@@ -8,6 +8,13 @@ import {
 	type Section as SectionType,
 	deleteSectionById,
 } from "@/lib/api/sections.api";
+import {
+	createIssue,
+	deleteIssue,
+	getIssues,
+	updateIssue,
+	type Issue,
+} from "@/lib/api/issue.api";
 import Button from "@/_components/ui/button";
 import TextInput from "@/_components/ui/text-field";
 import Section from "../section/section";
@@ -17,6 +24,7 @@ import { useBoardStore } from "@/store/board.store";
 const Board = ({ board }: { board: Board }) => {
 	const [sectionTitle, setSectionTitle] = useState("");
 	const [sections, setSections] = useState<SectionType[]>([]);
+	const [issues, setIssues] = useState<Issue[]>([]);
 
 	const setBoard = useBoardStore((state) => state.setBoard);
 	const updateBoardInStore = useBoardStore((state) => state.updateBoard);
@@ -39,21 +47,81 @@ const Board = ({ board }: { board: Board }) => {
 	}, [board, setBoard]);
 
 	useEffect(() => {
-		const loadSections = async () => {
+		const loadBoardContent = async () => {
 			try {
-				const data = await getSections({
-					orgId: selectedBoard.orgId,
-					boardId: selectedBoard.boardId,
-				});
+				// Fetch once per board; each section displays its own filtered issues.
+				const [sectionData, issueData] = await Promise.all([
+					getSections({
+						orgId: selectedBoard.orgId,
+						boardId: selectedBoard.boardId,
+					}),
+					getIssues({
+						orgId: selectedBoard.orgId,
+						boardId: selectedBoard.boardId,
+					}),
+				]);
 
-				setSections(data);
+				setSections(sectionData);
+				setIssues(issueData);
 			} catch (error) {
-				console.log("Failed to load sections", error);
+				console.log("Failed to load board content", error);
 			}
 		};
 
-		loadSections();
+		loadBoardContent();
 	}, [selectedBoard.boardId, selectedBoard.orgId]);
+
+	const handleCreateIssue = async (sectionId: string, issueName: string) => {
+		try {
+			const issue = await createIssue({
+				orgId: selectedBoard.orgId,
+				boardId: selectedBoard.boardId,
+				sectionId,
+				issueName,
+			});
+
+			// Keep the UI in sync immediately after the API confirms the change.
+			setIssues((prev) => [...prev, issue]);
+		} catch (error) {
+			console.log("Couldn't create issue", error);
+			throw error;
+		}
+	};
+
+	const handleUpdateIssue = async (issueId: string, issueName: string) => {
+		try {
+			const updatedIssue = await updateIssue({
+				orgId: selectedBoard.orgId,
+				boardId: selectedBoard.boardId,
+				issueId,
+				issueName,
+			});
+
+			setIssues((prev) =>
+				prev.map((issue) =>
+					issue.issueId === issueId ? updatedIssue : issue,
+				),
+			);
+		} catch (error) {
+			console.log("Couldn't update issue", error);
+			throw error;
+		}
+	};
+
+	const handleDeleteIssue = async (issueId: string) => {
+		try {
+			await deleteIssue({
+				orgId: selectedBoard.orgId,
+				boardId: selectedBoard.boardId,
+				issueId,
+			});
+
+			setIssues((prev) => prev.filter((issue) => issue.issueId !== issueId));
+		} catch (error) {
+			console.log("Couldn't delete issue", error);
+			throw error;
+		}
+	};
 
 	const handleCreateSection = async () => {
 		const trimmedName = sectionTitle.trim();
@@ -192,6 +260,12 @@ const Board = ({ board }: { board: Board }) => {
 							key={section.sectionId}
 							section={section}
 							onDelete={handleDeleteSection}
+							issues={issues.filter(
+								(issue) => issue.sectionId === section.sectionId,
+							)}
+							onCreateIssue={handleCreateIssue}
+							onUpdateIssue={handleUpdateIssue}
+							onDeleteIssue={handleDeleteIssue}
 						/>
 					))
 				) : (
