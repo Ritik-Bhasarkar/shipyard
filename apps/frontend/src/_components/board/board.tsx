@@ -17,23 +17,29 @@ import { useBoardStore } from "@/store/board.store";
 const Board = ({ board }: { board: Board }) => {
 	const [sectionTitle, setSectionTitle] = useState("");
 	const [sections, setSections] = useState<SectionType[]>([]);
+	const [updatedBoardName, setUpdatedBoardName] = useState("");
 
+	const setBoard = useBoardStore((state) => state.setBoard);
 	const updateBoardInStore = useBoardStore((state) => state.updateBoard);
 
-	const selectedBoard: Board = useBoardStore(
+	// CHANGED: Subscribe to the specific board instead of the entire array
+	const selectedBoard = useBoardStore(
 		(state) =>
 			state.boards.find((item) => item.boardId === board.boardId) ??
 			board,
 	);
 
-	const [updatedBoardName, setUpdatedBoardName] = useState<string>("");
+	// CHANGED: Initialize Zustand with the server-fetched board
+	useEffect(() => {
+		setBoard(board);
+	}, [board, setBoard]);
 
 	useEffect(() => {
 		const loadSections = async () => {
 			try {
 				const data = await getSections({
-					orgId: board.orgId,
-					boardId: board.boardId,
+					orgId: selectedBoard.orgId,
+					boardId: selectedBoard.boardId,
 				});
 
 				setSections(data);
@@ -43,14 +49,7 @@ const Board = ({ board }: { board: Board }) => {
 		};
 
 		loadSections();
-	}, [board.boardId, board.orgId]);
-
-	useEffect(() => {
-		const UpdateBoard = () => {
-			setUpdatedBoardName(board.boardName);
-		};
-		UpdateBoard();
-	}, [board.boardName]);
+	}, [selectedBoard.boardId, selectedBoard.orgId]);
 
 	const handleCreateSection = async () => {
 		const trimmedName = sectionTitle.trim();
@@ -59,8 +58,8 @@ const Board = ({ board }: { board: Board }) => {
 
 		try {
 			const newSection = await createSection({
-				orgId: board.orgId,
-				boardId: board.boardId,
+				orgId: selectedBoard.orgId,
+				boardId: selectedBoard.boardId,
 				sectionTitle: trimmedName,
 			});
 
@@ -74,8 +73,8 @@ const Board = ({ board }: { board: Board }) => {
 	const handleDeleteSection = async (id: string) => {
 		try {
 			await deleteSectionById({
-				orgId: board.orgId,
-				boardId: board.boardId,
+				orgId: selectedBoard.orgId,
+				boardId: selectedBoard.boardId,
 				sectionId: id,
 			});
 
@@ -89,18 +88,32 @@ const Board = ({ board }: { board: Board }) => {
 
 	const handleBoardRename = async () => {
 		const trimmedName = updatedBoardName.trim();
+
+		if (!trimmedName) {
+			setUpdatedBoardName(selectedBoard.boardName);
+			return;
+		}
+
+		if (trimmedName === selectedBoard.boardName) return;
+
 		try {
+			// First persist the change in the backend
 			await updateBoard({
-				orgId: board.orgId,
-				boardId: board.boardId,
+				orgId: selectedBoard.orgId,
+				boardId: selectedBoard.boardId,
 				boardName: trimmedName,
 			});
+
+			// Then update Zustand
 			updateBoardInStore({
-				boardId: board.boardId,
+				boardId: selectedBoard.boardId,
 				boardName: trimmedName,
 			});
 		} catch (error) {
 			console.log("Couldn't update the board name", error);
+
+			// Restore the previous name if API fails
+			setUpdatedBoardName(selectedBoard.boardName);
 		}
 	};
 
@@ -122,10 +135,12 @@ const Board = ({ board }: { board: Board }) => {
 						}}
 						onChange={(e) => setUpdatedBoardName(e.target.value)}
 					/>
+
 					<p className="board__description">
 						Organize work into sections and keep progress moving.
 					</p>
 				</div>
+
 				<div className="board__section-form">
 					<TextInput
 						aria-label="New section name"
@@ -135,6 +150,7 @@ const Board = ({ board }: { board: Board }) => {
 							setSectionTitle(event.target.value)
 						}
 					/>
+
 					<Button
 						type="button"
 						onClick={handleCreateSection}>

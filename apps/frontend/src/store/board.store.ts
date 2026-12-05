@@ -9,6 +9,7 @@ interface UpdateBoardProps {
 interface BoardState {
 	boards: Board[];
 	selectedBoardId: string | null;
+	setBoard: (board: Board) => void;
 
 	setBoards: (boards: Board[]) => void;
 	addBoards: (board: Board) => void;
@@ -21,6 +22,22 @@ export const useBoardStore = create<BoardState>((set) => ({
 	boards: [],
 	selectedBoardId: null,
 	setBoards: (boards) => set({ boards }),
+	setBoard: (newBoard) =>
+		set((state) => {
+			const exists = state.boards.some(
+				(item) => item.boardId === newBoard.boardId,
+			);
+
+			return {
+				boards: exists
+					? state.boards.map((item) =>
+							item.boardId === newBoard.boardId
+								? { ...item, ...newBoard }
+								: item,
+						)
+					: [...state.boards, newBoard],
+			};
+		}),
 	addBoards: (newBoard) =>
 		set((state) => ({
 			boards: [...state.boards, newBoard],
