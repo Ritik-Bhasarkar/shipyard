@@ -4,6 +4,7 @@ export interface Section {
 	sectionId: string;
 	sectionTitle: string;
 	boardId: string;
+	isDefault: boolean;
 }
 
 export const createSection = async ({

@@ -15,14 +15,16 @@ const Section = ({ section, onDelete }: SectionProps) => {
 				<h2 className="board-section-card__title">
 					{section.sectionTitle}
 				</h2>
-				<Button
-					className="board-section-card__delete"
-					variant="ghost"
-					type="button"
-					aria-label={`Delete ${section.sectionTitle}`}
-					onClick={() => onDelete(section.sectionId)}>
-					Delete
-				</Button>
+				{!section.isDefault && (
+					<Button
+						className="board-section-card__delete"
+						variant="ghost"
+						type="button"
+						aria-label={`Delete ${section.sectionTitle}`}
+						onClick={() => onDelete(section.sectionId)}>
+						Delete
+					</Button>
+				)}
 			</header>
 			<div className="board-section-card__content" />
 		</article>

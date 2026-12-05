@@ -17,7 +17,6 @@ import { useBoardStore } from "@/store/board.store";
 const Board = ({ board }: { board: Board }) => {
 	const [sectionTitle, setSectionTitle] = useState("");
 	const [sections, setSections] = useState<SectionType[]>([]);
-	const [updatedBoardName, setUpdatedBoardName] = useState("");
 
 	const setBoard = useBoardStore((state) => state.setBoard);
 	const updateBoardInStore = useBoardStore((state) => state.updateBoard);
@@ -28,6 +27,11 @@ const Board = ({ board }: { board: Board }) => {
 			state.boards.find((item) => item.boardId === board.boardId) ??
 			board,
 	);
+
+	const [updatedBoardName, setUpdatedBoardName] = useState(
+		selectedBoard.boardName,
+	);
+	const [isEditing, setIsEditing] = useState(false);
 
 	// CHANGED: Initialize Zustand with the server-fetched board
 	useEffect(() => {
@@ -86,8 +90,15 @@ const Board = ({ board }: { board: Board }) => {
 		}
 	};
 
+	const handleStartEditing = () => {
+		setUpdatedBoardName(selectedBoard.boardName);
+		setIsEditing(true);
+	};
+
 	const handleBoardRename = async () => {
 		const trimmedName = updatedBoardName.trim();
+
+		setIsEditing(false);
 
 		if (!trimmedName) {
 			setUpdatedBoardName(selectedBoard.boardName);
@@ -120,21 +131,34 @@ const Board = ({ board }: { board: Board }) => {
 	return (
 		<main className="board">
 			<header className="board__header">
-				<div className="board__heading">
-					<span className="board__eyebrow">PROJECT BOARD</span>
-					<h1 className="board__title">{selectedBoard.boardName}</h1>
-					<input
-						className="board__title__input"
-						type="text"
-						value={updatedBoardName}
-						onBlur={handleBoardRename}
-						onKeyDown={(e) => {
-							if (e.key === "Enter") {
-								e.currentTarget.blur();
+				<div
+					className="board__heading"
+					onClick={!isEditing ? handleStartEditing : undefined}>
+					<span className="board__eyebrow">
+						PROJECT BOARD
+					</span>
+
+					{isEditing ? (
+						<input
+							autoFocus
+							className="board__title__input"
+							type="text"
+							value={updatedBoardName}
+							onChange={(e) =>
+								setUpdatedBoardName(e.target.value)
 							}
-						}}
-						onChange={(e) => setUpdatedBoardName(e.target.value)}
-					/>
+							onBlur={handleBoardRename}
+							onKeyDown={(e) => {
+								if (e.key === "Enter") {
+									e.currentTarget.blur();
+								}
+							}}
+						/>
+					) : (
+						<h1 className="board__title">
+							{selectedBoard.boardName}
+						</h1>
+					)}
 
 					<p className="board__description">
 						Organize work into sections and keep progress moving.

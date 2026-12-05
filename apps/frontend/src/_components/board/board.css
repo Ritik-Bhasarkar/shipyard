@@ -47,6 +47,30 @@
 	overflow-wrap: anywhere;
 }
 
+.board__title__input {
+	background: #fff;
+	border: 1px solid #c9c8d0;
+	border-radius: 8px;
+	box-sizing: border-box;
+	color: #050038;
+	cursor: text;
+	font: inherit;
+	font-size: clamp(30px, 5vw, 40px);
+	font-weight: 500;
+	letter-spacing: -0.7px;
+	line-height: 1.15;
+	max-width: 100%;
+	min-width: 0;
+	outline: none;
+	padding: 4px 10px;
+	transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.board__title__input:focus {
+	border-color: #4262ff;
+	box-shadow: 0 0 0 3px rgb(66 98 255 / 14%);
+}
+
 .board__description {
 	color: #62616e;
 	font-size: 15px;
@@ -114,6 +138,11 @@
 	font-size: 14px;
 	line-height: 1.5;
 	margin: 7px 0 0;
+}
+
+.board__heading,
+.board__title {
+	cursor: pointer;
 }
 
 @media (max-width: 640px) {

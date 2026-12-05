@@ -14,9 +14,9 @@ export async function createBoard({ boardName, orgId }: CreateBoardParams) {
 			orgId,
 			sections: {
 				create: [
-					{ sectionTitle: "TO DO" },
-					{ sectionTitle: "In Progress" },
-					{ sectionTitle: "Done" },
+					{ sectionTitle: "TO DO", isDefault: true },
+					{ sectionTitle: "In Progress", isDefault: true },
+					{ sectionTitle: "Done", isDefault: true },
 				],
 			},
 		},

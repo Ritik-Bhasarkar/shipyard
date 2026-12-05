@@ -67,19 +67,31 @@ export async function updateSection({
 }
 
 export async function deleteSection({
-	sectionId,
-	boardId,
 	orgId,
+	boardId,
+	sectionId,
 }: DeleteSectionParams) {
-	const section = await getSectionById({
-		sectionId,
-		boardId,
-		orgId,
+	const section = await prisma.section.findFirst({
+		where: {
+			sectionId,
+			boardId,
+			board: {
+				orgId,
+			},
+		},
 	});
 
-	if (!section) return null;
+	if (!section) {
+		throw new Error("Section not found");
+	}
 
-	return prisma.section.delete({
-		where: { sectionId },
+	if (section.isDefault) {
+		throw new Error("Default sections cannot be deleted");
+	}
+
+	return await prisma.section.delete({
+		where: {
+			sectionId,
+		},
 	});
 }
