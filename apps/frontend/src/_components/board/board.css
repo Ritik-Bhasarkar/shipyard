@@ -101,6 +101,17 @@
 	width: 100%;
 }
 
+.board__drag-error {
+	background: #fff1f0;
+	border: 1px solid #f3c7c2;
+	border-radius: 8px;
+	color: #b42318;
+	font-size: 13px;
+	margin: 0 auto 16px;
+	max-width: 1120px;
+	padding: 10px 12px;
+}
+
 .board__empty-state {
 	align-items: center;
 	background: #fff;

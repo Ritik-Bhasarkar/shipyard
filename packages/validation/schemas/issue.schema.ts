@@ -11,6 +11,7 @@ export const updateIssueSchema = z
     issueName: z.string().trim().min(1).optional(),
     issueDescription: z.string().trim().min(1).optional(),
     sectionId: z.string().trim().min(1).optional(),
+    position: z.number().int().min(0).optional(),
   })
   .refine((value) => Object.keys(value).length > 0, {
     message: "At least one field is required",

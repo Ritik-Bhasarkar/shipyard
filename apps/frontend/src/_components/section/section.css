@@ -64,6 +64,11 @@
 	width: 100%;
 }
 
+.board-section-card__content--drop-target {
+	background: #f4f6ff;
+	border-radius: 10px;
+}
+
 .board-section-card__issues {
 	display: grid;
 	gap: 8px;
@@ -85,6 +90,38 @@
 	padding: 11px 9px 11px 12px;
 	transition: background-color 160ms ease, border-color 160ms ease,
 		box-shadow 160ms ease;
+}
+
+.board-section-card__issue--dragging {
+	box-shadow: 0 8px 24px rgb(5 0 56 / 16%);
+	opacity: 0.55;
+}
+
+.board-section-card__drag-handle {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 6px;
+	color: #777681;
+	cursor: grab;
+	display: inline-flex;
+	flex: 0 0 24px;
+	font: inherit;
+	height: 28px;
+	justify-content: center;
+	margin-left: -5px;
+	touch-action: none;
+}
+
+.board-section-card__drag-handle:hover,
+.board-section-card__drag-handle:focus-visible {
+	background: #f0eff4;
+	color: #050038;
+	outline: none;
+}
+
+.board-section-card__drag-handle:active {
+	cursor: grabbing;
 }
 
 .board-section-card__issue:hover {

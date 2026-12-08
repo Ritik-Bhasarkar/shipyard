@@ -1,15 +1,58 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { useDroppable } from "@dnd-kit/react";
+import { useSortable } from "@dnd-kit/react/sortable";
 import type { Section } from "@/lib/api/sections.api";
 import type { Issue } from "@/lib/api/issue.api";
 import Button from "@/_components/ui/button";
 import TextInput from "@/_components/ui/text-field";
 import "./section.css";
 
+const SortableIssue = ({
+	issueId,
+	issueName,
+	sectionId,
+	index,
+	disabled,
+	children,
+}: {
+	issueId: string;
+	issueName: string;
+	sectionId: string;
+	index: number;
+	disabled: boolean;
+	children: ReactNode;
+}) => {
+	const { ref, handleRef, isDragging } = useSortable({
+		id: issueId,
+		index,
+		group: sectionId,
+		type: "issue",
+		accept: "issue",
+		disabled,
+	});
+
+	return (
+		<li
+			ref={ref}
+			className={`board-section-card__issue${isDragging ? " board-section-card__issue--dragging" : ""}`}>
+			<button
+				ref={handleRef}
+				className="board-section-card__drag-handle"
+				type="button"
+				aria-label={`Move ${issueName}`}>
+				<span aria-hidden="true">⠿</span>
+			</button>
+			{children}
+		</li>
+	);
+};
+
 interface SectionProps {
 	section: Section;
 	issues: Issue[];
+	isDraggingDisabled: boolean;
 	onDelete: (sectionId: string) => void;
 	onCreateIssue: (sectionId: string, issueName: string) => Promise<void>;
 	onUpdateIssue: (issueId: string, issueName: string) => Promise<void>;
@@ -19,11 +62,19 @@ interface SectionProps {
 const Section = ({
 	section,
 	issues,
+	isDraggingDisabled,
 	onDelete,
 	onCreateIssue,
 	onUpdateIssue,
 	onDeleteIssue,
 }: SectionProps) => {
+	const { ref: dropRef, isDropTarget } = useDroppable({
+		id: `section-drop:${section.sectionId}`,
+		type: "section",
+		accept: "issue",
+		// Give card targets priority over this section-wide drop surface.
+		collisionPriority: 1,
+	});
 	const [newIssueName, setNewIssueName] = useState("");
 	const [editingIssueId, setEditingIssueId] = useState<string | null>(null);
 	const [editingIssueName, setEditingIssueName] = useState("");
@@ -88,7 +139,8 @@ const Section = ({
 					<span
 						className="board-section-card__count"
 						aria-label={`${issues.length} ${issues.length === 1 ? "issue" : "issues"}`}>
-						{issues.length} {issues.length === 1 ? "issue" : "issues"}
+						{issues.length}{" "}
+						{issues.length === 1 ? "issue" : "issues"}
 					</span>
 				</div>
 				{!section.isDefault && (
@@ -112,7 +164,9 @@ const Section = ({
 						aria-label={`New issue in ${section.sectionTitle}`}
 						placeholder="Enter a title for this card..."
 						value={newIssueName}
-						onChange={(event) => setNewIssueName(event.target.value)}
+						onChange={(event) =>
+							setNewIssueName(event.target.value)
+						}
 						onKeyDown={(event) => {
 							if (event.key === "Escape") {
 								setIsAddingIssue(false);
@@ -150,15 +204,23 @@ const Section = ({
 				</Button>
 			)}
 
-			<div className="board-section-card__content">
+			<div
+				ref={dropRef}
+				className={`board-section-card__content${
+					isDropTarget ? " board-section-card__content--drop-target" : ""
+				}`}>
 				{issues.length ? (
 					<ul
 						className="board-section-card__issues"
 						aria-label={`${section.sectionTitle} issues`}>
-						{issues.map((issue) => (
-							<li
-								className="board-section-card__issue"
-								key={issue.issueId}>
+						{issues.map((issue, index) => (
+							<SortableIssue
+								key={issue.issueId}
+								issueId={issue.issueId}
+								issueName={issue.issueName}
+								sectionId={section.sectionId}
+								index={index}
+								disabled={isDraggingDisabled}>
 								{editingIssueId === issue.issueId ? (
 									<form
 										className="board-section-card__edit-form"
@@ -179,8 +241,7 @@ const Section = ({
 												disabled={
 													isSaving ||
 													!editingIssueName.trim()
-												}
-											>
+												}>
 												Save
 											</Button>
 											<Button
@@ -189,8 +250,7 @@ const Section = ({
 												disabled={isSaving}
 												onClick={() =>
 													setEditingIssueId(null)
-												}
-											>
+												}>
 												Cancel
 											</Button>
 										</div>
@@ -211,7 +271,7 @@ const Section = ({
 												</p>
 											)}
 										</div>
-										<div className="board-section-card__issue-actions">
+										{/* <div className="board-section-card__issue-actions">
 											<Button
 												className="board-section-card__issue-action"
 												variant="ghost"
@@ -237,10 +297,10 @@ const Section = ({
 											>
 												Delete
 											</Button>
-										</div>
+										</div> */}
 									</>
 								)}
-							</li>
+							</SortableIssue>
 						))}
 					</ul>
 				) : (
@@ -251,7 +311,9 @@ const Section = ({
 			</div>
 
 			{errorMessage && (
-				<p className="board-section-card__error" role="alert">
+				<p
+					className="board-section-card__error"
+					role="alert">
 					{errorMessage}
 				</p>
 			)}

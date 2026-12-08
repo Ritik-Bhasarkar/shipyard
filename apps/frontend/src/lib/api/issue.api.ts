@@ -6,6 +6,7 @@ export interface Issue {
 	issueDescription: string | null;
 	boardId: string;
 	sectionId: string;
+	position: number;
 }
 
 type IssueScope = {
@@ -86,6 +87,7 @@ export async function updateIssue({
 	issueName?: string;
 	issueDescription?: string;
 	sectionId?: string;
+	position?: number;
 }): Promise<Issue> {
 	const response = await fetch(
 		`${ROOT_URL}/organizations/${orgId}/boards/${boardId}/issues/${issueId}`,
