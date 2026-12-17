@@ -1,12 +1,15 @@
 import crypto from "crypto";
 import argon2 from "argon2";
 
-//converts a plain text password to hash
+// Store user passwords with Argon2; refresh-token hashes use a separate fast digest.
 export function hashPassword(password: string) {
-	return crypto.createHash("sha256").update(password).digest("hex");
+	return argon2.hash(password);
 }
 
-//check whether the login password matches the stored hash
-export async function verifyPassoword(password: string, hashpassword: string) {
-	return await argon2.verify(hashpassword, password);
+export function hashToken(token: string) {
+	return crypto.createHash("sha256").update(token).digest("hex");
+}
+
+export async function verifyPassword(password: string, passwordHash: string) {
+	return argon2.verify(passwordHash, password);
 }

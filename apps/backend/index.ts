@@ -1,4 +1,5 @@
 import express from "express";
+import cookieParser from "cookie-parser";
 import organizationRoutes from "./routes/organization.route";
 import boardRoutes from "./routes/board.route";
 import sectionRoutes from "./routes/section.route";
@@ -11,9 +12,11 @@ import { authenticate } from "./middleware/auth.middleware";
 const app = express();
 
 app.use(express.json());
+app.use(cookieParser());
 
 app.use((req, res, next) => {
 	res.header("Access-Control-Allow-Origin", "http://localhost:3000");
+	res.header("Access-Control-Allow-Credentials", "true");
 	res.header(
 		"Access-Control-Allow-Methods",
 		"GET,POST,PUT,PATCH,DELETE,OPTIONS",

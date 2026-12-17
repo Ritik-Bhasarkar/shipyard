@@ -1,5 +1,5 @@
 import { prisma } from "db/client";
-import { hashPassword, verifyPassoword } from "../utils/password";
+import { hashPassword, hashToken, verifyPassword } from "../utils/password";
 import {
 	generateAccessToken,
 	generateRefreshToken,
@@ -12,7 +12,7 @@ export async function registerUser(email: string, password: string) {
 	const existingUser = await prisma.user.findUnique({ where: { email } });
 
 	if (existingUser) {
-		throw new Error("User already exists");
+		throw new Error("Email already registered");
 	}
 
 	const passwordHash = await hashPassword(password);
@@ -35,8 +35,8 @@ export async function registerUser(email: string, password: string) {
 export async function loginUser(email: string, password: string) {
 	const user = await prisma.user.findUnique({ where: { email } });
 
-	if (!user || !(await verifyPassoword(password, user.password))) {
-		throw new Error("Invalide email or password");
+	if (!user || !(await verifyPassword(password, user.password))) {
+		throw new Error("Invalid email or password");
 	}
 
 	const accesToken = generateAccessToken(user.userId);
@@ -44,7 +44,7 @@ export async function loginUser(email: string, password: string) {
 
 	await prisma.refreshToken.create({
 		data: {
-			tokenHash: hashPassword(refreshToken),
+			tokenHash: hashToken(refreshToken),
 			userId: user.userId,
 			expiresAt: new Date(Date.now() + REFRESH_TOKEN_EXPIRY),
 		},
@@ -73,7 +73,7 @@ export async function refreshAuth(refreshToken: string) {
 		throw new Error("Invalid refresh token");
 	}
 
-	const oldTokenHash = hashPassword(refreshToken);
+	const oldTokenHash = hashToken(refreshToken);
 
 	const existingToken = await prisma.refreshToken.findUnique({
 		where: { tokenHash: oldTokenHash },
@@ -109,7 +109,7 @@ export async function refreshAuth(refreshToken: string) {
 
 		await tx.refreshToken.create({
 			data: {
-				tokenHash: hashPassword(newRefreshToken),
+				tokenHash: hashToken(newRefreshToken),
 				userId: existingToken.userId,
 				expiresAt: new Date(Date.now() + REFRESH_TOKEN_EXPIRY),
 			},
@@ -123,7 +123,7 @@ export async function refreshAuth(refreshToken: string) {
 }
 
 export async function logoutUser(refreshToken: string) {
-	const tokenHash = hashPassword(refreshToken);
+	const tokenHash = hashToken(refreshToken);
 
 	await prisma.refreshToken.updateMany({
 		where: {

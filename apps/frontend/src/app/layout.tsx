@@ -3,8 +3,8 @@ import "./globals.css";
 import "@/_components/ui/ui.css";
 
 export const metadata: Metadata = {
-	title: "Shipyard - Kandan Board",
-	description: "Shipping products needs a yard to document",
+	title: "Shipyard — Team workspace",
+	description: "Bring your team’s ideas, plans, and projects together.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

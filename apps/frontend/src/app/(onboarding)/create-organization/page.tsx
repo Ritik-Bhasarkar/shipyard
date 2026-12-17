@@ -6,6 +6,7 @@ import Button from "@/_components/ui/button";
 import TextInput, { TextArea } from "@/_components/ui/text-field";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { logout } from "@/lib/api/auth.api";
 import "./create-organization.css";
 
 const Organization = () => {
@@ -14,8 +15,21 @@ const Organization = () => {
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [error, setError] = useState("");
 	const [successMessage, setSuccessMessage] = useState("");
+	const [isLoggingOut, setIsLoggingOut] = useState(false);
 
 	const router = useRouter();
+
+	const handleLogout = async () => {
+		setIsLoggingOut(true);
+		try {
+			await logout();
+		} catch {
+			setError("Could not reach the server. You have been signed out of this page.");
+		} finally {
+			router.replace("/");
+			setIsLoggingOut(false);
+		}
+	};
 
 	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -70,6 +84,13 @@ const Organization = () => {
 				</span>
 				<span>shipyard</span>
 			</Link>
+			<button
+				className="organization-page__logout"
+				type="button"
+				onClick={handleLogout}
+				disabled={isLoggingOut}>
+				{isLoggingOut ? "Logging out…" : "Log out"}
+			</button>
 
 			<section className="organization-card" aria-labelledby="organization-title">
 				<div className="organization-card__intro">

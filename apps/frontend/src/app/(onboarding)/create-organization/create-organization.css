@@ -25,6 +25,25 @@
 	top: 32px;
 }
 
+.organization-page__logout {
+	background: transparent;
+	border: 1px solid #dedde2;
+	border-radius: 9999px;
+	color: #373640;
+	cursor: pointer;
+	font: inherit;
+	font-size: 13px;
+	padding: 9px 16px;
+	position: absolute;
+	right: 40px;
+	top: 28px;
+}
+
+.organization-page__logout:disabled {
+	cursor: wait;
+	opacity: 0.65;
+}
+
 .organization-page__brand-mark {
 	align-items: center;
 	background: #ffe66b;
@@ -127,6 +146,11 @@
 	.organization-page__brand {
 		left: 20px;
 		top: 24px;
+	}
+
+	.organization-page__logout {
+		right: 20px;
+		top: 18px;
 	}
 
 	.organization-card {

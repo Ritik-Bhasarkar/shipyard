@@ -21,7 +21,7 @@ export async function registerUserController(req: Request, res: Response) {
 
 		if (!email || !password) {
 			return res.status(400).json({
-				message: "Emaill and password are required",
+				message: "Email and password are required",
 			});
 		}
 
