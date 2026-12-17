@@ -1,11 +1,9 @@
+import crypto from "crypto";
 import argon2 from "argon2";
 
-
 //converts a plain text password to hash
-export async function hashpassword(password: string) {
-	return await argon2.hash(password, {
-		type: argon2.argon2id,
-	});
+export function hashPassword(password: string) {
+	return crypto.createHash("sha256").update(password).digest("hex");
 }
 
 //check whether the login password matches the stored hash
