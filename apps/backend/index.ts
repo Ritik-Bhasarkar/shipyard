@@ -4,7 +4,9 @@ import boardRoutes from "./routes/board.route";
 import sectionRoutes from "./routes/section.route";
 import issueRoutes from "./routes/issue.route";
 import commentRoutes from "./routes/comment.route";
+import authRoutes from "./routes/auth.route";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler";
+import { authenticate } from "./middleware/auth.middleware";
 
 const app = express();
 
@@ -26,12 +28,22 @@ app.use((req, res, next) => {
 	next();
 });
 
+app.use("/auth", authRoutes);
 app.use("/organization", organizationRoutes);
-app.use("/organizations/:orgId/boards", boardRoutes);
-app.use("/organizations/:orgId/boards/:boardId/sections", sectionRoutes);
-app.use("/organizations/:orgId/boards/:boardId/issues", issueRoutes);
+app.use("/organizations/:orgId/boards", authenticate, boardRoutes);
+app.use(
+	"/organizations/:orgId/boards/:boardId/sections",
+	authenticate,
+	sectionRoutes,
+);
+app.use(
+	"/organizations/:orgId/boards/:boardId/issues",
+	authenticate,
+	issueRoutes,
+);
 app.use(
 	"/organizations/:orgId/boards/:boardId/issues/:issueId/comments",
+	authenticate,
 	commentRoutes,
 );
 
