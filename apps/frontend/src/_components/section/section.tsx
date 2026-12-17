@@ -207,7 +207,9 @@ const Section = ({
 			<div
 				ref={dropRef}
 				className={`board-section-card__content${
-					isDropTarget ? " board-section-card__content--drop-target" : ""
+					isDropTarget
+						? " board-section-card__content--drop-target"
+						: ""
 				}`}>
 				{issues.length ? (
 					<ul
@@ -257,10 +259,6 @@ const Section = ({
 									</form>
 								) : (
 									<>
-										<span
-											className="board-section-card__issue-mark"
-											aria-hidden="true"
-										/>
 										<div className="board-section-card__issue-copy">
 											<span className="board-section-card__issue-title">
 												{issue.issueName}
@@ -271,18 +269,21 @@ const Section = ({
 												</p>
 											)}
 										</div>
-										{/* <div className="board-section-card__issue-actions">
+										<div className="board-section-card__issue-actions">
 											<Button
 												className="board-section-card__issue-action"
 												variant="ghost"
 												type="button"
 												disabled={isSaving}
 												onClick={() => {
-													setEditingIssueId(issue.issueId);
-													setEditingIssueName(issue.issueName);
+													setEditingIssueId(
+														issue.issueId,
+													);
+													setEditingIssueName(
+														issue.issueName,
+													);
 													setErrorMessage("");
-												}}
-											>
+												}}>
 												Edit
 											</Button>
 											<Button
@@ -292,12 +293,13 @@ const Section = ({
 												disabled={isSaving}
 												aria-label={`Delete ${issue.issueName}`}
 												onClick={() =>
-													handleDeleteIssue(issue.issueId)
-												}
-											>
+													handleDeleteIssue(
+														issue.issueId,
+													)
+												}>
 												Delete
 											</Button>
-										</div> */}
+										</div>
 									</>
 								)}
 							</SortableIssue>
